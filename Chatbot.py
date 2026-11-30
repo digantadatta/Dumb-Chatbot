@@ -7,8 +7,8 @@ import matplotlib.pyplot as plt
 from sklearn.metrics.pairwise import cosine_distances
 # Loading necessary libraries
 
-f = open("dialogs.txt", "r")
-print(f.read())
+with open("dialogs.txt", "r", encoding="utf-8") as f:
+    print(f.read())
 # reading the data 
 
 df=pd.read_csv('dialogs.txt',names=('Query','Response'),sep=('\t'))
@@ -57,7 +57,7 @@ remove_n = lambda x: re.sub("\n", " ", x)
 remove_non_ascii = lambda x: re.sub(r'[^\x00-\x7f]',r' ', x)
 # removing non ascii characters
 
-alphanumeric = lambda x: re.sub('\w*\d\w*', ' ', x)
+alphanumeric = lambda x: re.sub(r'\w*\d\w*', ' ', x)
 # removing alpha numeric values
 
 df['Query'] = df['Query'].map(alphanumeric).map(punc_lower).map(remove_n).map(remove_non_ascii)
@@ -102,7 +102,7 @@ tfidf = TfidfVectorizer()
 factors = tfidf.fit_transform(df['Query']).toarray()
 # changing column into array
 
-tfidf.get_feature_names()
+tfidf.get_feature_names_out()
 # displaying feature names
 
 query = 'who are you ?'

@@ -158,6 +158,7 @@ def w_tokenization(sentence):
     return without_special
 
 # stemming
+snow = SnowballStemmer('english')
 def stemming(sentence):
     tokens = w_tokenization(sentence)
     stem_words = []
