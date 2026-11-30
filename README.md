@@ -1,63 +1,74 @@
-# Dumb-Chatbot
+# Dumb Chatbot
 
-A small command-line chatbot that answers your questions by finding the most similar question in a conversation dataset and replying with the response paired with it. It is not a generative model, so the answers are often funny and sometimes unrelated - hence the name.
+A desktop chatbot that answers **instantly, out loud and wrong**. It is a small LLM agent that runs entirely on your own PC: no account, no API key, no cloud.
 
-![Sample chat in a Jupyter notebook](Screenshot%20%283%29.png)
+## What it does
 
-## Features
+- **Starts replying in about 10 ms.** The agent picks its tool in code and sends the first words before the model has run; the model then finishes the sentence (about 1 second on a laptop CPU).
+- **Talks.** Replies are spoken phrase by phrase while they are still being written, with a moving mouth. Only offline system voices are used.
+- **Dumb sound effects.** Boing, honk, quack, kazoo, slide whistle, sad trombone, drumroll and more, all synthesized in code. There is a sound board to press.
+- **Useless tools.** A calculator that is always wrong (and shows the real answer), a potato clock, a rubber duck for advice, a leaky memory that mangles your name.
+- **Knows when to stop joking.** Crisis, emergency, medical and other risky messages get a plain, serious answer with no sound effects. This is keyword matching, so it is a safety net and not a guarantee.
 
-- Retrieval-based replies: your input is cleaned, converted to a TF-IDF vector and compared (cosine similarity) against every question in `dialogs.txt`; the best match's response is printed.
-- Replies `Please rephrase your Question.` when the best similarity score is 0.2 or lower.
-- Text cleaning in `nlp_utils.py`: lower-casing, contraction expansion, NLTK word tokenization, removal of punctuation tokens and POS-aware WordNet lemmatization.
-- VADER sentiment scores (`neg`, `neu`, `pos`, `compound`) are computed for every question in the dataset, and word clouds of the query and response columns are generated with `wordcloud` and `matplotlib`.
-- Type `exit` to quit.
+## Run it
 
-The same logic is also available as a notebook, `Chatbot.ipynb`.
-
-## Tech stack
-
-Python, NLTK, pandas, scikit-learn, matplotlib, wordcloud.
-
-## Setup
-
-1. Install Python 3 (the project was checked with Python 3.12).
-2. Create a virtual environment (optional) and install the dependencies:
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. Download the NLTK data the bot needs (one time):
-
-   ```bash
-   python -m nltk.downloader punkt punkt_tab wordnet omw-1.4 averaged_perceptron_tagger averaged_perceptron_tagger_eng vader_lexicon
-   ```
-
-   `punkt_tab` and `averaged_perceptron_tagger_eng` are required by recent NLTK versions (3.8.2+/3.9+); older versions use `punkt` and `averaged_perceptron_tagger`. Downloading all of the above is safe for either.
-
-## How to run
-
-From the repository folder (so that `dialogs.txt` is found):
+Python 3.10 or newer:
 
 ```bash
+pip install -r requirements.txt
 python Chatbot.py
 ```
 
-At startup the script prints the contents of `dialogs.txt` and builds the model, which takes a moment. Then type a message at the `USER:` prompt and read the `BOT:` reply. Type `exit` to quit.
+It opens as its own window (through Edge or Chrome app mode). Other modes:
 
-Note: `Chatbot.py` builds word clouds with matplotlib but does not call `plt.show()`, so no plot windows are displayed when it runs as a script. They are displayed when the notebook is run.
+| Command | What you get |
+| --- | --- |
+| `python Chatbot.py` | The desktop app |
+| `python Chatbot.py --cli` | Chat in the terminal |
+| `python Chatbot.py --serve` | Server only; prints the address to open |
+
+### Get the model
+
+The app looks for [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) (Apache-2.0, about 1 GB) in `$DUMB_MODEL`, then a `model` folder next to the app, then your Hugging Face cache. To download it:
+
+```bash
+pip install huggingface_hub
+hf download Qwen/Qwen2.5-0.5B-Instruct
+```
+
+Without the model, or while it is loading (a few seconds), the bot answers from `dialogs.txt` with the original TF-IDF retrieval brain.
+
+## Build the Windows app
+
+```powershell
+pip install pyinstaller pillow
+powershell -ExecutionPolicy Bypass -File build_app.ps1 -Shortcut
+```
+
+This makes `dist\Dumb Chatbot\Dumb Chatbot.exe`. Add `-WithModel` to put the model in the folder too, so you can copy it to another PC.
+
+## How it stays fast
+
+1. A regex router chooses the tool, instead of a second LLM call.
+2. The tool's result (or an opening that fits the question) becomes the start of the reply and is sent at once.
+3. The LLM continues that sentence. Its prompt cache is warmed at startup and only new tokens are processed.
+4. `dumbbot/llm.py` is a minimal Qwen2 runtime with no `transformers` import. Its output matches Hugging Face's to about 1e-5.
+
+It runs in full precision on purpose: int8 was faster but wrecked the model.
 
 ## Project structure
 
-| File | Purpose |
+| Path | Purpose |
 | --- | --- |
-| `Chatbot.py` | Main script: loads data, computes sentiment, builds TF-IDF matrix, runs the chat loop |
-| `Chatbot.ipynb` | Notebook version of the same pipeline |
-| `nlp_utils.py` | Text preprocessing helpers (tokenization, contraction expansion, stemming, lemmatization) |
-| `contractions.py` | Contraction map and expansion helper (not imported by `Chatbot.py`) |
-| `dialogs.txt` | Tab-separated `question<TAB>response` pairs (about 3,700 lines) used as the knowledge base |
-| `requirements.txt` | Python dependencies |
-| `.github/workflows/ci.yml` | CI that byte-compiles the Python files |
+| `Chatbot.py` | Entry point |
+| `dumbbot/agent.py` | Router, tools, prompt, safety, reply loop |
+| `dumbbot/llm.py` | Local model runtime |
+| `dumbbot/dialog.py` | Dialogue memory (TF-IDF retrieval, no dependencies) |
+| `dumbbot/server.py`, `dumbbot/app.py` | Local server (loopback only, token protected) and app window |
+| `dumbbot/web/` | Interface, voice and sound effects |
+| `dialogs.txt` | Question and response pairs, cleaned by `scripts/clean_dialogs.py` |
+| `tests/` | `python -m pytest tests` |
+| `Chatbot.ipynb`, `nlp_utils.py`, `contractions.py` | The original v1 notebook and its helpers (needs `nltk pandas scikit-learn matplotlib wordcloud`) |
 
 ## License
 

@@ -29,3 +29,6 @@ htmlcov/
 # OS files
 .DS_Store
 Thumbs.db
+
+# The model is downloaded, never committed
+model/

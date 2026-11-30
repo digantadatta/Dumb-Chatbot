@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dumb Chatbot</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-mood="idle">
+  <aside class="stage">
+    <svg class="bot" viewBox="0 0 240 250" role="img" aria-label="Dumb Chatbot's face">
+      <g class="antenna">
+        <path class="wire" d="M120 52 C120 30 138 34 134 14"/>
+        <circle class="bulb" cx="134" cy="13" r="9"/>
+      </g>
+      <rect class="ear" x="12" y="112" width="24" height="52" rx="12"/>
+      <rect class="ear" x="204" y="112" width="24" height="52" rx="12"/>
+      <rect class="head" x="28" y="50" width="184" height="176" rx="58"/>
+      <rect class="screen" x="46" y="72" width="148" height="132" rx="42"/>
+      <g class="eyes">
+        <ellipse class="eye" cx="92" cy="122" rx="23" ry="25"/>
+        <ellipse class="eye" cx="150" cy="126" rx="18" ry="20"/>
+        <circle class="pupil left" cx="97" cy="127" r="9"/>
+        <circle class="pupil right" cx="143" cy="121" r="7"/>
+      </g>
+      <path class="brow" d="M72 92 Q90 80 108 92"/>
+      <path class="brow" d="M136 98 Q150 94 166 102"/>
+      <ellipse class="mouth" id="mouth" cx="120" cy="176" rx="24" ry="5"/>
+      <path class="tongue" d="M124 178 q10 22 20 0 z"/>
+    </svg>
+    <h1>Dumb Chatbot</h1>
+    <p class="tagline">Instantly wrong. Always confident.</p>
+    <p class="status" id="status" role="status"><span class="dot"></span><span id="statusText">Waking up</span></p>
+    <div class="switches">
+      <button class="switch" id="voiceBtn" type="button" aria-pressed="true">Voice</button>
+      <button class="switch" id="sfxBtn" type="button" aria-pressed="true">Dumb SFX</button>
+      <button class="switch plain" id="newBtn" type="button">New chat</button>
+    </div>
+    <div class="board" role="group" aria-label="Sound board" id="board"></div>
+  </aside>
+
+  <main class="chat">
+    <div class="log" id="log" role="log" aria-live="polite" aria-label="Conversation"></div>
+    <div class="chips" id="chips" aria-label="Suggestions"></div>
+    <form class="composer" id="form" autocomplete="off">
+      <label class="sr" for="text">Message</label>
+      <input id="text" name="text" maxlength="500" placeholder="Ask me anything. I'll ruin it." autofocus>
+      <button class="send" id="send" type="submit">Send</button>
+    </form>
+  </main>
+  <script src="sound.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
